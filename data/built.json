@@ -1,0 +1,210 @@
+{
+  "source": "https://leftbrain847.github.io/",
+  "builds": [
+    {
+      "slug": "4th_down",
+      "title": "4th Down",
+      "sprint": "2026-11-02"
+    },
+    {
+      "slug": "artist_map",
+      "title": "Artist Map",
+      "sprint": "2026-11-19"
+    },
+    {
+      "slug": "asl_translator",
+      "title": "ASL Translator",
+      "sprint": "2026-11-07"
+    },
+    {
+      "slug": "bankroll",
+      "title": "Bankroll",
+      "sprint": "2026-11-20"
+    },
+    {
+      "slug": "comprehensible_input",
+      "title": "Comprehensible Input",
+      "sprint": "2026-11-15"
+    },
+    {
+      "slug": "congress",
+      "title": "Congress",
+      "sprint": "2026-11-09"
+    },
+    {
+      "slug": "crunchy",
+      "title": "Crunchy",
+      "sprint": "2026-11-18"
+    },
+    {
+      "slug": "data_cleaner",
+      "title": "data_cleaner",
+      "sprint": "2026-11-27"
+    },
+    {
+      "slug": "dca_forecast",
+      "title": "DCA Forecast",
+      "sprint": "2026-11-23"
+    },
+    {
+      "slug": "exam_scan",
+      "title": "Exam Prep Market Scan",
+      "sprint": ""
+    },
+    {
+      "slug": "flow_er",
+      "title": "flow(er)",
+      "sprint": "2026-11-29"
+    },
+    {
+      "slug": "garden_party",
+      "title": "Garden Party",
+      "sprint": "2026-11-13"
+    },
+    {
+      "slug": "habla",
+      "title": "Habla",
+      "sprint": ""
+    },
+    {
+      "slug": "kart",
+      "title": "Kart",
+      "sprint": "2026-11-21"
+    },
+    {
+      "slug": "kart_roku",
+      "title": "Kart for Roku",
+      "sprint": "2026-11-24"
+    },
+    {
+      "slug": "linear_algebra",
+      "title": "Linear Algebra in Motion",
+      "sprint": "2026-11-08"
+    },
+    {
+      "slug": "ludo",
+      "title": "Ludo",
+      "sprint": "2026-11-06"
+    },
+    {
+      "slug": "lull",
+      "title": "Lull",
+      "sprint": ""
+    },
+    {
+      "slug": "mastery_field_guide",
+      "title": "Mastery Field Guide",
+      "sprint": ""
+    },
+    {
+      "slug": "math_trainer",
+      "title": "Math Trainer",
+      "sprint": "2026-11-25"
+    },
+    {
+      "slug": "nfl_roster_grader",
+      "title": "NFL Data",
+      "sprint": "2026-11-09"
+    },
+    {
+      "slug": "november_sprint",
+      "title": "November Sprint",
+      "sprint": ""
+    },
+    {
+      "slug": "pinball",
+      "title": "Pinball",
+      "sprint": "2026-11-01"
+    },
+    {
+      "slug": "poker_coach",
+      "title": "Poker Coach",
+      "sprint": "2026-11-22"
+    },
+    {
+      "slug": "portfolio",
+      "title": "Data Analytics Portfolio",
+      "sprint": "2026-11-05"
+    },
+    {
+      "slug": "project_index",
+      "title": "Command Center",
+      "sprint": "2026-11-04"
+    },
+    {
+      "slug": "recession_forecast",
+      "title": "Recession Signal Tracker",
+      "sprint": "2026-11-12"
+    },
+    {
+      "slug": "recipe_book",
+      "title": "Recipe Book",
+      "sprint": ""
+    },
+    {
+      "slug": "redzone",
+      "title": "Red Zone",
+      "sprint": ""
+    },
+    {
+      "slug": "run_tracker",
+      "title": "Run Tracker",
+      "sprint": "2026-11-26"
+    },
+    {
+      "slug": "settlers",
+      "title": "Settlers",
+      "sprint": ""
+    },
+    {
+      "slug": "simon_says_piano",
+      "title": "Simon Says Piano",
+      "sprint": "2026-11-16"
+    },
+    {
+      "slug": "sound_jam_band",
+      "title": "Jam Band",
+      "sprint": "2026-11-03"
+    },
+    {
+      "slug": "spanish_vocab",
+      "title": "Spanish Vocab",
+      "sprint": "2026-11-28"
+    },
+    {
+      "slug": "spatial_puzzles",
+      "title": "Spatial Puzzles",
+      "sprint": "2026-11-02"
+    },
+    {
+      "slug": "statl",
+      "title": "statl",
+      "sprint": "2026-11-10"
+    },
+    {
+      "slug": "stock_screener",
+      "title": "Stock Screener",
+      "sprint": "2026-11-14"
+    },
+    {
+      "slug": "trending_five",
+      "title": "Trending Five",
+      "sprint": "2026-11-17"
+    },
+    {
+      "slug": "tx_lah",
+      "title": "Texas Life & Health Exam",
+      "sprint": ""
+    },
+    {
+      "slug": "world_builder",
+      "title": "World Builder",
+      "sprint": "2026-11-30"
+    },
+    {
+      "slug": "world_radio",
+      "title": "World Radio",
+      "sprint": "2026-11-11"
+    }
+  ]
+}

@@ -1,68 +1,308 @@
 {
-  "$comment": "Backlog. Scores are first-draft 0-3 ratings from the 2026-12-01 chat; J edits them. self = J's own ratings, tie-break only.",
+  "$comment": "Backlog. Scores are first-draft 0-3 ratings from the 2026-12-01 chat; J edits them. self = J's own ratings, tie-break only. aka = Agentic Builds slugs this idea may already exist as (see data/built.json).",
   "ideas": [
-    { "id": "build_selector", "name": "Build selector", "lane": "platform", "min_hours": 1,
+    {
+      "id": "build_selector",
+      "name": "Build selector",
+      "lane": "platform",
+      "min_hours": 1,
       "pitch": "Grades every build idea against your own rules and picks tonight's build.",
-      "gates": { "fresh_purpose": true, "public_safe": true },
-      "scores": { "compounding": 3, "repeat_use": 3, "work_transfer": 2, "depth": 0, "market": 0, "hands_off_money": 0, "launch_ready": 2 },
-      "self": { "taste": 2, "effort": 1 } },
-    { "id": "mahj_engine", "name": "American mahjong coach", "lane": "money", "min_hours": 2,
+      "gates": {
+        "fresh_purpose": true,
+        "public_safe": true
+      },
+      "scores": {
+        "compounding": 3,
+        "repeat_use": 3,
+        "work_transfer": 2,
+        "depth": 0,
+        "market": 0,
+        "hands_off_money": 0,
+        "launch_ready": 2
+      },
+      "self": {
+        "taste": 2,
+        "effort": 1
+      }
+    },
+    {
+      "id": "mahj_engine",
+      "name": "American mahjong coach",
+      "lane": "money",
+      "min_hours": 2,
       "pitch": "Hand validator plus async play for real-life mahj groups, with a bring-your-own-card mode.",
-      "gates": { "fresh_purpose": true, "public_safe": false },
+      "gates": {
+        "fresh_purpose": true,
+        "public_safe": false
+      },
       "note": "Blocked on the NMJL card copyright question.",
-      "scores": { "compounding": 1, "repeat_use": 1, "work_transfer": 0, "depth": 2, "market": 2, "hands_off_money": 2, "launch_ready": 2 },
-      "self": { "taste": 1, "effort": 2 } },
-    { "id": "sprint_retro", "name": "Sprint retro", "lane": "career", "min_hours": 1.5,
+      "scores": {
+        "compounding": 1,
+        "repeat_use": 1,
+        "work_transfer": 0,
+        "depth": 2,
+        "market": 2,
+        "hands_off_money": 2,
+        "launch_ready": 2
+      },
+      "self": {
+        "taste": 1,
+        "effort": 2
+      }
+    },
+    {
+      "id": "sprint_retro",
+      "name": "Sprint retro",
+      "lane": "career",
+      "min_hours": 1.5,
       "pitch": "GitHub API pull of the November repos; which builds you actually came back to.",
-      "gates": { "fresh_purpose": true, "public_safe": true },
-      "scores": { "compounding": 2, "repeat_use": 1, "work_transfer": 3, "depth": 0, "market": 0, "hands_off_money": 0, "launch_ready": 1 },
-      "self": { "taste": 2, "effort": 1 } },
-    { "id": "data_quality_monitor", "name": "Data quality monitor", "lane": "career", "min_hours": 2,
+      "gates": {
+        "fresh_purpose": true,
+        "public_safe": true
+      },
+      "scores": {
+        "compounding": 2,
+        "repeat_use": 1,
+        "work_transfer": 3,
+        "depth": 0,
+        "market": 0,
+        "hands_off_money": 0,
+        "launch_ready": 1
+      },
+      "self": {
+        "taste": 2,
+        "effort": 1
+      }
+    },
+    {
+      "id": "data_quality_monitor",
+      "name": "Data quality monitor",
+      "lane": "career",
+      "min_hours": 2,
       "pitch": "Drift checks on the synthetic telepsych data with Telegram alerts.",
-      "gates": { "fresh_purpose": true, "public_safe": true },
-      "scores": { "compounding": 3, "repeat_use": 1, "work_transfer": 3, "depth": 0, "market": 0, "hands_off_money": 0, "launch_ready": 1 },
-      "self": { "taste": 1, "effort": 2 } },
-    { "id": "card_ladders", "name": "Cribbage / euchre / spades ladders", "lane": "money", "min_hours": 3,
+      "gates": {
+        "fresh_purpose": true,
+        "public_safe": true
+      },
+      "scores": {
+        "compounding": 3,
+        "repeat_use": 1,
+        "work_transfer": 3,
+        "depth": 0,
+        "market": 0,
+        "hands_off_money": 0,
+        "launch_ready": 1
+      },
+      "self": {
+        "taste": 1,
+        "effort": 2
+      },
+      "aka": [
+        "data_cleaner"
+      ]
+    },
+    {
+      "id": "card_ladders",
+      "name": "Cribbage / euchre / spades ladders",
+      "lane": "money",
+      "min_hours": 3,
       "pitch": "Async card-game ladders with friends on app_builder.",
-      "gates": { "fresh_purpose": true, "public_safe": true },
-      "scores": { "compounding": 2, "repeat_use": 2, "work_transfer": 0, "depth": 2, "market": 1, "hands_off_money": 2, "launch_ready": 2 },
-      "self": { "taste": 2, "effort": 2 } },
-    { "id": "haunted_flipper", "name": "Haunted house flipper", "lane": "money", "min_hours": 3,
+      "gates": {
+        "fresh_purpose": true,
+        "public_safe": true
+      },
+      "scores": {
+        "compounding": 2,
+        "repeat_use": 2,
+        "work_transfer": 0,
+        "depth": 2,
+        "market": 1,
+        "hands_off_money": 2,
+        "launch_ready": 2
+      },
+      "self": {
+        "taste": 2,
+        "effort": 2
+      }
+    },
+    {
+      "id": "haunted_flipper",
+      "name": "Haunted house flipper",
+      "lane": "money",
+      "min_hours": 3,
       "pitch": "Buy, fix and sell haunted houses with a mystery that unfolds; reuses the living-town engine.",
-      "gates": { "fresh_purpose": true, "public_safe": true },
-      "scores": { "compounding": 2, "repeat_use": 2, "work_transfer": 0, "depth": 3, "market": 2, "hands_off_money": 2, "launch_ready": 2 },
-      "self": { "taste": 3, "effort": 3 } },
-    { "id": "winning_wallets", "name": "Winning wallet alerts", "lane": "use", "min_hours": 2,
+      "gates": {
+        "fresh_purpose": true,
+        "public_safe": true
+      },
+      "scores": {
+        "compounding": 2,
+        "repeat_use": 2,
+        "work_transfer": 0,
+        "depth": 3,
+        "market": 2,
+        "hands_off_money": 2,
+        "launch_ready": 2
+      },
+      "self": {
+        "taste": 3,
+        "effort": 3
+      }
+    },
+    {
+      "id": "winning_wallets",
+      "name": "Winning wallet alerts",
+      "lane": "use",
+      "min_hours": 2,
       "pitch": "Find consistently winning Polymarket wallets and push trade alerts.",
-      "gates": { "fresh_purpose": true, "public_safe": true },
-      "scores": { "compounding": 1, "repeat_use": 3, "work_transfer": 2, "depth": 0, "market": 1, "hands_off_money": 0, "launch_ready": 1 },
-      "self": { "taste": 2, "effort": 2 } },
-    { "id": "congress_blocs", "name": "Congress vote blocs", "lane": "career", "min_hours": 2,
+      "gates": {
+        "fresh_purpose": true,
+        "public_safe": true
+      },
+      "scores": {
+        "compounding": 1,
+        "repeat_use": 3,
+        "work_transfer": 2,
+        "depth": 0,
+        "market": 1,
+        "hands_off_money": 0,
+        "launch_ready": 1
+      },
+      "self": {
+        "taste": 2,
+        "effort": 2
+      }
+    },
+    {
+      "id": "congress_blocs",
+      "name": "Congress vote blocs",
+      "lane": "career",
+      "min_hours": 2,
       "pitch": "Roll-call votes: who votes with whom, by topic.",
-      "gates": { "fresh_purpose": true, "public_safe": true },
-      "scores": { "compounding": 1, "repeat_use": 1, "work_transfer": 3, "depth": 1, "market": 1, "hands_off_money": 0, "launch_ready": 2 },
-      "self": { "taste": 2, "effort": 2 } },
-    { "id": "crunchy", "name": "Crunchy", "lane": "use", "min_hours": 2,
+      "gates": {
+        "fresh_purpose": true,
+        "public_safe": true
+      },
+      "scores": {
+        "compounding": 1,
+        "repeat_use": 1,
+        "work_transfer": 3,
+        "depth": 1,
+        "market": 1,
+        "hands_off_money": 0,
+        "launch_ready": 2
+      },
+      "self": {
+        "taste": 2,
+        "effort": 2
+      },
+      "aka": [
+        "congress"
+      ]
+    },
+    {
+      "id": "crunchy",
+      "name": "Crunchy",
+      "lane": "use",
+      "min_hours": 2,
       "pitch": "Photo of an ingredient list, scored for how processed the food is.",
-      "gates": { "fresh_purpose": true, "public_safe": true },
-      "scores": { "compounding": 1, "repeat_use": 2, "work_transfer": 1, "depth": 0, "market": 2, "hands_off_money": 1, "launch_ready": 2 },
-      "self": { "taste": 1, "effort": 2 } },
-    { "id": "spotify_map", "name": "Spotify artist map", "lane": "use", "min_hours": 3,
+      "gates": {
+        "fresh_purpose": true,
+        "public_safe": true
+      },
+      "scores": {
+        "compounding": 1,
+        "repeat_use": 2,
+        "work_transfer": 1,
+        "depth": 0,
+        "market": 2,
+        "hands_off_money": 1,
+        "launch_ready": 2
+      },
+      "self": {
+        "taste": 1,
+        "effort": 2
+      }
+    },
+    {
+      "id": "spotify_map",
+      "name": "Spotify artist map",
+      "lane": "use",
+      "min_hours": 3,
       "pitch": "Liked artists as a 3D genre cloud; reuses the 3D engine.",
-      "gates": { "fresh_purpose": true, "public_safe": true },
-      "scores": { "compounding": 2, "repeat_use": 1, "work_transfer": 1, "depth": 0, "market": 1, "hands_off_money": 0, "launch_ready": 1 },
-      "self": { "taste": 2, "effort": 2 } },
-    { "id": "mahjong_solitaire", "name": "Mahjong solitaire", "lane": "money", "min_hours": 1.5,
+      "gates": {
+        "fresh_purpose": true,
+        "public_safe": true
+      },
+      "scores": {
+        "compounding": 2,
+        "repeat_use": 1,
+        "work_transfer": 1,
+        "depth": 0,
+        "market": 1,
+        "hands_off_money": 0,
+        "launch_ready": 1
+      },
+      "self": {
+        "taste": 2,
+        "effort": 2
+      },
+      "aka": [
+        "artist_map"
+      ]
+    },
+    {
+      "id": "mahjong_solitaire",
+      "name": "Mahjong solitaire",
+      "lane": "money",
+      "min_hours": 1.5,
       "pitch": "Tile-matching mahjong puzzle.",
-      "gates": { "fresh_purpose": true, "public_safe": true },
+      "gates": {
+        "fresh_purpose": true,
+        "public_safe": true
+      },
       "note": "Ad-funded genre: install costs a solo dev can't pay.",
-      "scores": { "compounding": 0, "repeat_use": 0, "work_transfer": 0, "depth": 0, "market": 0, "hands_off_money": 2, "launch_ready": 2 },
-      "self": { "taste": 0, "effort": 1 } },
-    { "id": "cap_table_v2", "name": "Cap Table v2", "lane": "money", "min_hours": 2,
+      "scores": {
+        "compounding": 0,
+        "repeat_use": 0,
+        "work_transfer": 0,
+        "depth": 0,
+        "market": 0,
+        "hands_off_money": 2,
+        "launch_ready": 2
+      },
+      "self": {
+        "taste": 0,
+        "effort": 1
+      }
+    },
+    {
+      "id": "cap_table_v2",
+      "name": "Cap Table v2",
+      "lane": "money",
+      "min_hours": 2,
       "pitch": "Next season of the VC game.",
-      "gates": { "fresh_purpose": false, "public_safe": true },
+      "gates": {
+        "fresh_purpose": false,
+        "public_safe": true
+      },
       "note": "Deepens an existing well; a December ship-phase job, not a daily build.",
-      "scores": { "compounding": 1, "repeat_use": 2, "work_transfer": 0, "depth": 3, "market": 1, "hands_off_money": 2, "launch_ready": 2 },
-      "self": { "taste": 3, "effort": 2 } }
+      "scores": {
+        "compounding": 1,
+        "repeat_use": 2,
+        "work_transfer": 0,
+        "depth": 3,
+        "market": 1,
+        "hands_off_money": 2,
+        "launch_ready": 2
+      },
+      "self": {
+        "taste": 3,
+        "effort": 2
+      },
+      "aka": [
+        "vc"
+      ]
+    }
   ]
 }

@@ -52,6 +52,7 @@
 <script>
 const CONFIG = /*__CONFIG__*/null;
 const IDEAS = /*__IDEAS__*/null;
+const BUILT = /*__BUILT__*/null;
 /*__SCORE__*/
 const KEY = 'build_selector.weights';
 let overrides = {};
@@ -77,9 +78,9 @@ function buildWeights() {
 
 function render() {
   const win = hoursLeft(CONFIG);
-  $('window').textContent = `${win.toFixed(1)} h until the day locks · gates, then lane-weighted score`;
+  $('window').textContent = `${win.toFixed(1)} h until the day locks · gates, then lane-weighted score · ${BUILT.builds.length} builds on Agentic Builds`;
   const lane = $('lane').value;
-  const ranked = rank(CONFIG, IDEAS.ideas.filter((i) => !lane || i.lane === lane), { windowHours: win, overrides });
+  const ranked = rank(CONFIG, IDEAS.ideas.filter((i) => !lane || i.lane === lane), { windowHours: win, overrides, built: BUILT.builds });
   const list = $('list'); list.textContent = '';
   ranked.forEach((r, i) => {
     const c = el('div', 'card' + (r.eligible ? '' : ' out') + (i === 0 && r.eligible ? ' pick' : ''));
@@ -88,7 +89,8 @@ function render() {
     const info = el('div'); info.append(el('div', 'name', (i === 0 && r.eligible ? '★ ' : '') + r.idea.name));
     const chips = el('div', 'chips');
     chips.append(el('span', 'chip lane', CONFIG.lanes[r.idea.lane].label));
-    for (const g of r.failed) chips.append(el('span', 'chip bad', '✕ ' + CONFIG.gates[g].label));
+    if (r.built) chips.append(el('span', 'chip bad', '✓ Built: ' + r.built.title + (r.built.sprint ? ' (' + r.built.sprint + ')' : '')));
+    for (const g of r.failed) if (!(g === 'fresh_purpose' && r.built)) chips.append(el('span', 'chip bad', '✕ ' + CONFIG.gates[g].label));
     chips.append(el('span', 'chip', `taste ${r.idea.self?.taste ?? '–'} · effort ${r.idea.self?.effort ?? '–'}`));
     info.append(chips); top.append(info); c.append(top);
     const d = el('div', 'detail');
