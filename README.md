@@ -4,6 +4,7 @@ Grades J's build ideas and picks tonight's build: pass/fail gates, a lane per id
 
 ## Run
 ```
+node scripts/sync_builds.mjs  # refresh data/built.json from Agentic Builds
 node scripts/build.mjs        # writes dist/index.html (self-contained, no network)
 ```
 Edit rules in `config/selector.config.json` and the backlog in `data/ideas.json`. Weights can also be tuned live on the page (saved in the browser only).

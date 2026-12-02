@@ -20,17 +20,26 @@ export function weightsFor(cfg, lane, overrides = {}) {
   return out;
 }
 
-// Which gates an idea fails. fits_tonight is computed from the idea's min_hours and the time window.
-export function failedGates(cfg, idea, windowHours) {
+// The Agentic Builds entry this idea already shipped as (matched on its id or any `aka` slug), or null.
+export function builtAs(idea, built = []) {
+  const names = new Set([idea.id, ...(idea.aka ?? [])]);
+  return built.find((b) => names.has(b.slug)) ?? null;
+}
+
+// Which gates an idea fails. fits_tonight is computed from the idea's min_hours and the time window; an idea
+// already on Agentic Builds fails fresh_purpose whatever its own flag says.
+export function failedGates(cfg, idea, windowHours, built = []) {
   const failed = [];
   for (const id of Object.keys(cfg.gates)) {
-    const pass = id === 'fits_tonight' ? (idea.min_hours ?? Infinity) <= windowHours : idea.gates?.[id] === true;
+    let pass = idea.gates?.[id] === true;
+    if (id === 'fits_tonight') pass = (idea.min_hours ?? Infinity) <= windowHours;
+    if (id === 'fresh_purpose' && builtAs(idea, built)) pass = false;
     if (!pass) failed.push(id);
   }
   return failed;
 }
 
-export function evaluate(cfg, idea, { windowHours = Infinity, overrides = {} } = {}) {
+export function evaluate(cfg, idea, { windowHours = Infinity, overrides = {}, built = [] } = {}) {
   if (!cfg.lanes[idea.lane]) throw new Error(`${idea.id}: unknown lane "${idea.lane}"`);
   const w = weightsFor(cfg, idea.lane, overrides);
   let got = 0;
@@ -44,8 +53,8 @@ export function evaluate(cfg, idea, { windowHours = Infinity, overrides = {} } =
     breakdown.push({ id, value: v, weight: w[id] });
   }
   const score = max ? Math.round((got / max) * 100) : 0;
-  const failed = failedGates(cfg, idea, windowHours);
-  return { id: idea.id, score, failed, eligible: failed.length === 0, breakdown };
+  const failed = failedGates(cfg, idea, windowHours, built);
+  return { id: idea.id, score, failed, eligible: failed.length === 0, built: builtAs(idea, built), breakdown };
 }
 
 // Eligible ideas first, then by score; ties go to taste (higher), then effort (lower). Self ratings never move a

@@ -13,10 +13,12 @@ const inline = (obj) => JSON.stringify(obj).replace(/</g, '\\u003c');
 export function buildPage() {
   const config = JSON.parse(read('config/selector.config.json'));
   const ideas = JSON.parse(read('data/ideas.json'));
+  const built = JSON.parse(read('data/built.json'));
   const score = read('src/score.mjs').replace(/^export /gm, '');
   return read('src/page.html')
     .replace('/*__CONFIG__*/null', () => inline(config))
     .replace('/*__IDEAS__*/null', () => inline(ideas))
+    .replace('/*__BUILT__*/null', () => inline(built))
     .replace('/*__SCORE__*/', () => score);
 }
 

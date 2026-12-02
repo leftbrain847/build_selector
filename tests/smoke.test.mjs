@@ -76,3 +76,30 @@ test('built page is self-contained and its script runs', () => {
   const ctx = { document: stub(), localStorage: { getItem: () => null, setItem: () => {} }, Option: function () {}, Intl, Date, JSON, Math, Number, Object, Set, Infinity, console: { log: (m) => calls.push(m) } };
   assert.doesNotThrow(() => vm.runInNewContext(js, ctx));
 });
+
+import { parseBuilds } from '../scripts/sync_builds.mjs';
+import { builtAs } from '../src/score.mjs';
+const { builds } = JSON.parse(readFileSync(new URL('../data/built.json', import.meta.url)));
+
+test('parses build tiles from the Agentic Builds homepage, one per slug', () => {
+  const html = '<a class="tile" href="builds/crunchy/" data-sprint="2026-11-18" data-title="Crunchy &amp; co">x</a>'
+    + '<a class="tile" href="builds/crunchy/" data-title="Crunchy">dup</a><a class="tile" href="https://x.y/">ext</a>'
+    + '<a class="tile" href="builds/kart/" data-title="Kart">k</a><a href="builds/no_tile/">n</a>';
+  assert.deepEqual(parseBuilds(html), [
+    { slug: 'crunchy', title: 'Crunchy & co', sprint: '2026-11-18' },
+    { slug: 'kart', title: 'Kart', sprint: null },
+  ]);
+});
+
+test('an idea already on Agentic Builds fails fresh purpose, matched by id or aka', () => {
+  const b = [{ slug: 'artist_map', title: 'Artist Map' }];
+  assert.equal(builtAs(base({ id: 'spotify_map', aka: ['artist_map'] }), b).title, 'Artist Map');
+  assert.equal(builtAs(base({ id: 'artist_map' }), b).slug, 'artist_map');
+  assert.equal(builtAs(base({ id: 'other' }), b), null);
+  assert.deepEqual(failedGates(cfg, base({ id: 'artist_map' }), 9, b), ['fresh_purpose']);
+});
+
+test('synced list marks the seeded ideas you already built', () => {
+  const hit = rank(cfg, ideas, { windowHours: 9, built: builds }).filter((r) => r.built).map((r) => r.id).sort();
+  assert.deepEqual(hit, ['congress_blocs', 'crunchy', 'data_quality_monitor', 'spotify_map']);
+});
