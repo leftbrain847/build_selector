@@ -107,3 +107,9 @@ test('synced list marks the seeded ideas you already built', () => {
 test('an idea already mocked up still fits with minutes left', () => {
   assert.equal(rank(cfg, ideas, { windowHours: 0.5, built: builds })[0].id, 'build_selector');
 });
+
+test('page locks itself down: CSP blocks all network, no HTML injection sinks', () => {
+  const html = buildPage();
+  assert.match(html, /http-equiv="Content-Security-Policy" content="default-src 'none'/);
+  assert.ok(!/innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(|new Function/.test(html));
+});

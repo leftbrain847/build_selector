@@ -3,111 +3,215 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <title>Build Selector</title>
 <style>
-  :root { --bg:#0f1115; --card:#181b22; --line:#2a2f3a; --text:#e8eaf0; --dim:#9aa3b2; --ok:#4cc38a; --bad:#e5604f; --warn:#e3b341; --acc:#6ea8fe; }
-  @media (prefers-color-scheme: light) { :root { --bg:#f6f7f9; --card:#fff; --line:#dde1e8; --text:#161a22; --dim:#5b6473; } }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
-  header { padding:16px 16px 8px; }
-  h1 { font-size:20px; margin:0 0 4px; }
-  .sub { color:var(--dim); font-size:13px; }
-  .bar { display:flex; gap:8px; flex-wrap:wrap; padding:8px 16px; align-items:center; }
-  button, select, input { font:inherit; color:var(--text); background:var(--card); border:1px solid var(--line); border-radius:8px; padding:6px 10px; }
-  button.on { border-color:var(--acc); color:var(--acc); }
-  main { padding:0 16px 40px; display:grid; gap:10px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; }
-  .card.out { opacity:.55; }
-  .top { display:flex; align-items:center; gap:12px; cursor:pointer; }
-  .score { font-size:26px; font-weight:700; min-width:48px; text-align:center; }
-  .name { font-weight:600; }
-  .chips { display:flex; gap:6px; flex-wrap:wrap; margin-top:4px; }
-  .chip { font-size:11px; padding:2px 7px; border-radius:999px; border:1px solid var(--line); color:var(--dim); }
-  .chip.bad { border-color:var(--bad); color:var(--bad); }
-  .chip.lane { border-color:var(--acc); color:var(--acc); }
-  .pick { border-color:var(--ok); }
-  .detail { display:none; margin-top:10px; border-top:1px solid var(--line); padding-top:10px; }
-  .open .detail { display:block; }
-  .row { display:grid; grid-template-columns:110px 1fr 34px; gap:8px; align-items:center; font-size:13px; margin:4px 0; }
-  .track { height:8px; background:var(--line); border-radius:4px; overflow:hidden; }
-  .fill { height:100%; background:var(--acc); }
-  .note { color:var(--warn); font-size:13px; margin-top:6px; }
-  #weights { display:none; }
-  #weights.show { display:grid; }
-  #weights label { font-size:13px; display:grid; grid-template-columns:120px 1fr 24px; gap:8px; align-items:center; }
+/* VOICE calm control room · IDEA a departures board for tonight's build · PICTURE the pick card with its score dial
+   COLOUR deep ink ground, one signal green for the pick, amber for "later", coral for blocked · TYPE system stack
+   LAYOUT pick first, then sections by status; weights in a bottom sheet */
+:root{color-scheme:dark;--bg:#0c0f14;--panel:#141922;--panel2:#1b2230;--line:#263043;--ink:#eef2f8;--dim:#93a0b4;
+  --go:#3ddc97;--later:#f0b44c;--stop:#ff6f61;--acc:#7cb2ff;--r:14px}
+@media (prefers-color-scheme:light){:root{color-scheme:light;--bg:#f3f5f9;--panel:#fff;--panel2:#eef2f8;--line:#dbe1ea;--ink:#121722;--dim:#5a6578;--go:#0f9f63;--later:#b07400;--stop:#d23c2f;--acc:#2f6fd6}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 96px}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+h1{font-size:22px;margin:0}
+.clock{font-variant-numeric:tabular-nums;color:var(--dim);font-size:14px;white-space:nowrap}
+.clock b{color:var(--ink)}
+.sub{color:var(--dim);font-size:13px;margin:2px 0 14px}
+.pick{background:linear-gradient(160deg,color-mix(in srgb,var(--go) 18%,var(--panel)),var(--panel) 60%);border:1px solid color-mix(in srgb,var(--go) 55%,var(--line));border-radius:20px;padding:18px;display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:center}
+.pick .eyebrow{font-size:13px;color:var(--go);font-weight:600}
+.pick h2{font-size:24px;line-height:1.1;margin:2px 0 6px}
+.pick p{margin:0;color:var(--dim);font-size:14px}
+.dial{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--go) calc(var(--v)*1%),var(--line) 0)}
+.dial span{width:76px;height:76px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.none{border:1px dashed var(--line);border-radius:20px;padding:18px;color:var(--dim)}
+.lanes{display:flex;gap:8px;overflow-x:auto;padding:14px 0 4px;scrollbar-width:none}
+.lanes button{flex:none}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;min-height:40px;padding:0 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+h3{font-size:13px;color:var(--dim);font-weight:600;margin:20px 0 8px;display:flex;gap:8px;align-items:center}
+h3 i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px}
+.card summary{list-style:none;display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:12px;cursor:pointer;min-height:56px}
+.card summary::-webkit-details-marker{display:none}
+.num{font-size:20px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+.name{font-weight:600;line-height:1.2}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.tag{font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+.tag.lane{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 50%,var(--line))}
+.tag.stop{color:var(--stop);border-color:color-mix(in srgb,var(--stop) 50%,var(--line))}
+.tag.later{color:var(--later);border-color:color-mix(in srgb,var(--later) 50%,var(--line))}
+.tag.built{color:var(--go);border-color:color-mix(in srgb,var(--go) 50%,var(--line))}
+.chev{color:var(--dim);transition:transform .15s}
+details[open] .chev{transform:rotate(90deg)}
+.body{padding:0 12px 14px;border-top:1px solid var(--line)}
+.pitch{margin:12px 0;color:var(--dim);font-size:14px}
+.row{display:grid;grid-template-columns:118px 1fr 18px;gap:10px;align-items:center;font-size:13px;margin:6px 0}
+.row .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .x2{color:var(--acc);font-weight:600}
+.track{height:8px;background:var(--panel2);border-radius:4px;overflow:hidden}
+.fill{height:100%;border-radius:4px;background:var(--dim)}
+.fill.dbl{background:var(--acc)}
+.note{margin-top:10px;font-size:13px;color:var(--later)}
+.self{margin-top:10px;font-size:12px;color:var(--dim)}
+.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;box-shadow:0 6px 24px #0006;background:var(--ink);color:var(--bg);border:0;font-weight:600;min-height:48px;padding:0 22px}
+.sheet{position:fixed;inset:auto 0 0 0;max-height:80vh;overflow:auto;background:var(--panel);border-top:1px solid var(--line);border-radius:20px 20px 0 0;padding:16px 16px 28px;transform:translateY(105%);transition:transform .2s;z-index:5}
+.sheet.show{transform:none}
+.sheet .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.sheet h4{margin:0;font-size:17px}
+.slider{display:grid;grid-template-columns:120px 1fr 22px;gap:10px;align-items:center;font-size:14px;min-height:44px}
+.slider input{width:100%;accent-color:var(--acc)}
+.hint{font-size:12px;color:var(--dim);margin:2px 0 10px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:380px){.pick{grid-template-columns:1fr}.row{grid-template-columns:96px 1fr 18px}}
 </style>
 </head>
 <body>
-<header>
-  <h1>Build Selector</h1>
-  <div class="sub" id="window"></div>
-</header>
-<div class="bar">
-  <select id="lane"><option value="">All lanes</option></select>
-  <button id="wbtn">Weights</button>
-  <button id="reset">Reset</button>
+<div class="wrap">
+  <div class="head"><h1>Build Selector</h1><div class="clock" id="clock"></div></div>
+  <div class="sub" id="sub"></div>
+  <section id="pick"></section>
+  <nav class="lanes" id="lanes" aria-label="Filter by lane"></nav>
+  <main id="list"></main>
 </div>
-<div class="bar card" id="weights"></div>
-<main id="list"></main>
+<button class="fab" id="wbtn" aria-controls="sheet" aria-expanded="false">Weights</button>
+<div class="sheet" id="sheet" role="dialog" aria-label="Factor weights">
+  <div class="top"><h4>Factor weights</h4><span><button id="reset">Reset</button> <button id="close">Done</button></span></div>
+  <div class="hint">Base weight per factor. An idea's lane doubles its lane's factors (blue). Saved on this device only.</div>
+  <div id="sliders"></div>
+</div>
 <script>
+{
 const CONFIG = /*__CONFIG__*/null;
 const IDEAS = /*__IDEAS__*/null;
 const BUILT = /*__BUILT__*/null;
 /*__SCORE__*/
 const KEY = 'build_selector.weights';
-let overrides = {};
-try { overrides = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { overrides = {}; }
+const MAXW = 4;
+// Stored weights are untrusted input: keep only known factors with whole numbers 0..MAXW.
+function loadOverrides() {
+  let raw = {};
+  try { raw = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { raw = {}; }
+  const out = {};
+  for (const id of Object.keys(CONFIG.factors)) {
+    const v = raw[id];
+    if (Number.isInteger(v) && v >= 0 && v <= MAXW) out[id] = v;
+  }
+  return out;
+}
+let overrides = loadOverrides();
+let lane = '';
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(overrides)); } catch {} };
 const $ = (id) => document.getElementById(id);
-const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; };
+const builtList = BUILT.builds;
 
-for (const [id, l] of Object.entries(CONFIG.lanes)) $('lane').append(new Option(l.label, id));
-$('lane').onchange = render;
-$('wbtn').onclick = () => { $('weights').classList.toggle('show'); $('wbtn').classList.toggle('on'); };
-$('reset').onclick = () => { overrides = {}; save(); buildWeights(); render(); };
-
-function buildWeights() {
-  const w = $('weights'); w.textContent = '';
-  for (const [id, f] of Object.entries(CONFIG.factors)) {
-    const lab = el('label'); const val = el('span', null, overrides[id] ?? f.weight);
-    const s = el('input'); s.type = 'range'; s.min = 0; s.max = 4; s.step = 1; s.value = overrides[id] ?? f.weight;
-    s.oninput = () => { overrides[id] = Number(s.value); val.textContent = s.value; save(); render(); };
-    lab.append(el('span', null, f.label), s, val); w.append(lab);
-  }
+function laneButtons() {
+  const nav = $('lanes'); nav.textContent = '';
+  const opts = [['', 'All']].concat(Object.entries(CONFIG.lanes).map(([id, l]) => [id, l.label]));
+  opts.forEach(([id, label]) => {
+    const b = el('button', null, label);
+    b.setAttribute('aria-pressed', String(lane === id));
+    b.onclick = () => { lane = id; laneButtons(); render(); };
+    nav.append(b);
+  });
 }
+
+function sliders() {
+  const box = $('sliders'); box.textContent = '';
+  Object.entries(CONFIG.factors).forEach(([id, f]) => {
+    const row = el('label', 'slider');
+    const val = el('b', null, overrides[id] ?? f.weight);
+    const s = el('input'); s.type = 'range'; s.min = 0; s.max = MAXW; s.step = 1; s.value = overrides[id] ?? f.weight;
+    s.setAttribute('aria-label', f.label + ' weight');
+    s.oninput = () => { overrides[id] = Number(s.value); val.textContent = s.value; save(); render(); };
+    row.append(el('span', null, f.label), s, val); box.append(row);
+  });
+}
+
+function status(r) {
+  if (r.built) return 'built';
+  if (r.eligible) return 'go';
+  return r.failed.length === 1 && r.failed[0] === 'fits_tonight' ? 'later' : 'stop';
+}
+
+function card(r) {
+  const d = el('details', 'card');
+  const s = el('summary');
+  s.append(el('div', 'num', r.score));
+  const mid = el('div');
+  mid.append(el('div', 'name', r.idea.name));
+  const meta = el('div', 'meta');
+  meta.append(el('span', 'tag lane', CONFIG.lanes[r.idea.lane].label));
+  if (r.built) meta.append(el('span', 'tag built', 'Built: ' + r.built.title + (r.built.sprint ? ' · ' + r.built.sprint.slice(5) : '')));
+  r.failed.forEach((g) => {
+    if (r.built) return;
+    meta.append(el('span', g === 'fits_tonight' ? 'tag later' : 'tag stop', g === 'fits_tonight' ? `Needs ${r.idea.min_hours} h` : CONFIG.gates[g].label));
+  });
+  mid.append(meta);
+  s.append(mid, el('span', 'chev', '›'));
+  d.append(s);
+  const b = el('div', 'body');
+  b.append(el('p', 'pitch', r.idea.pitch));
+  r.breakdown.forEach((x) => {
+    const dbl = (CONFIG.lanes[r.idea.lane].doubles || []).includes(x.id);
+    const row = el('div', 'row');
+    const lbl = el('span', 'lbl', CONFIG.factors[x.id].label + ' ');
+    lbl.append(el('span', dbl ? 'x2' : null, '×' + x.weight));
+    const t = el('div', 'track'); const f = el('div', 'fill' + (dbl ? ' dbl' : ''));
+    f.style.width = (x.value / CONFIG.scale * 100) + '%'; t.append(f);
+    row.append(lbl, t, el('span', null, x.value)); b.append(row);
+  });
+  if (r.idea.note) b.append(el('div', 'note', r.idea.note));
+  b.append(el('div', 'self', `Your ratings · taste ${r.idea.self?.taste ?? '–'}/3 · effort ${r.idea.self?.effort ?? '–'}/3 (tie-break only)`));
+  d.append(b);
+  return d;
+}
+
+const SECTIONS = [
+  ['go', 'Fits tonight', 'var(--go)'],
+  ['later', 'Too big for tonight', 'var(--later)'],
+  ['stop', 'Blocked by a gate', 'var(--stop)'],
+  ['built', 'Already on Agentic Builds', 'var(--dim)'],
+];
 
 function render() {
   const win = hoursLeft(CONFIG);
-  $('window').textContent = `${win.toFixed(1)} h until the day locks · gates, then lane-weighted score · ${BUILT.builds.length} builds on Agentic Builds`;
-  const lane = $('lane').value;
-  const ranked = rank(CONFIG, IDEAS.ideas.filter((i) => !lane || i.lane === lane), { windowHours: win, overrides, built: BUILT.builds });
+  const h = Math.floor(win), m = Math.round((win - h) * 60);
+  $('clock').textContent = '';
+  $('clock').append(el('b', null, `${h}h ${String(m).padStart(2, '0')}m`), document.createTextNode(' until lock'));
+  $('sub').textContent = `${IDEAS.ideas.length} ideas · ${builtList.length} builds on Agentic Builds`;
+  const ranked = rank(CONFIG, IDEAS.ideas.filter((i) => !lane || i.lane === lane), { windowHours: win, overrides, built: builtList });
+  const top = ranked.find((r) => r.eligible && !r.built);
+  const pick = $('pick'); pick.textContent = '';
+  if (top) {
+    const c = el('div', 'pick');
+    const dial = el('div', 'dial'); dial.style.setProperty('--v', top.score); dial.append(el('span', null, top.score));
+    const txt = el('div');
+    txt.append(el('div', 'eyebrow', "Tonight's pick · " + CONFIG.lanes[top.idea.lane].label), el('h2', null, top.idea.name), el('p', null, top.idea.pitch));
+    c.append(dial, txt); pick.append(c);
+  } else pick.append(el('div', 'none', 'Nothing fits before the lock in this lane. Check "Too big for tonight" for tomorrow.'));
   const list = $('list'); list.textContent = '';
-  ranked.forEach((r, i) => {
-    const c = el('div', 'card' + (r.eligible ? '' : ' out') + (i === 0 && r.eligible ? ' pick' : ''));
-    const top = el('div', 'top');
-    top.append(el('div', 'score', r.score));
-    const info = el('div'); info.append(el('div', 'name', (i === 0 && r.eligible ? '★ ' : '') + r.idea.name));
-    const chips = el('div', 'chips');
-    chips.append(el('span', 'chip lane', CONFIG.lanes[r.idea.lane].label));
-    if (r.built) chips.append(el('span', 'chip bad', '✓ Built: ' + r.built.title + (r.built.sprint ? ' (' + r.built.sprint + ')' : '')));
-    for (const g of r.failed) if (!(g === 'fresh_purpose' && r.built)) chips.append(el('span', 'chip bad', '✕ ' + CONFIG.gates[g].label));
-    chips.append(el('span', 'chip', `taste ${r.idea.self?.taste ?? '–'} · effort ${r.idea.self?.effort ?? '–'}`));
-    info.append(chips); top.append(info); c.append(top);
-    const d = el('div', 'detail');
-    d.append(el('div', 'sub', r.idea.pitch));
-    for (const b of r.breakdown) {
-      const row = el('div', 'row');
-      row.append(el('span', null, `${CONFIG.factors[b.id].label} ×${b.weight}`));
-      const t = el('div', 'track'); const f = el('div', 'fill'); f.style.width = (b.value / CONFIG.scale * 100) + '%'; t.append(f);
-      row.append(t, el('span', null, b.value)); d.append(row);
-    }
-    if (r.idea.note) d.append(el('div', 'note', r.idea.note));
-    c.append(d);
-    top.onclick = () => c.classList.toggle('open');
-    list.append(c);
+  SECTIONS.forEach(([key, label, color]) => {
+    const rows = ranked.filter((r) => status(r) === key && r !== top);
+    if (!rows.length) return;
+    const h3 = el('h3'); const dot = el('i'); dot.style.background = color;
+    h3.append(dot, document.createTextNode(`${label} · ${rows.length}`)); list.append(h3);
+    rows.forEach((r) => list.append(card(r)));
   });
 }
-buildWeights(); render();
+
+const sheet = $('sheet');
+const toggle = (open) => { sheet.classList.toggle('show', open); $('wbtn').setAttribute('aria-expanded', String(open)); };
+$('wbtn').onclick = () => toggle(!sheet.classList.contains('show'));
+$('close').onclick = () => toggle(false);
+$('reset').onclick = () => { overrides = {}; save(); sliders(); render(); };
+laneButtons(); sliders(); render();
+if (typeof setInterval === 'function') setInterval(render, 60000);
+}
 </script>
 </body>
 </html>
