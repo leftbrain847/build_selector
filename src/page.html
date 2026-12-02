@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build Selector</title>
+<style>
+  :root { --bg:#0f1115; --card:#181b22; --line:#2a2f3a; --text:#e8eaf0; --dim:#9aa3b2; --ok:#4cc38a; --bad:#e5604f; --warn:#e3b341; --acc:#6ea8fe; }
+  @media (prefers-color-scheme: light) { :root { --bg:#f6f7f9; --card:#fff; --line:#dde1e8; --text:#161a22; --dim:#5b6473; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  header { padding:16px 16px 8px; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  .sub { color:var(--dim); font-size:13px; }
+  .bar { display:flex; gap:8px; flex-wrap:wrap; padding:8px 16px; align-items:center; }
+  button, select, input { font:inherit; color:var(--text); background:var(--card); border:1px solid var(--line); border-radius:8px; padding:6px 10px; }
+  button.on { border-color:var(--acc); color:var(--acc); }
+  main { padding:0 16px 40px; display:grid; gap:10px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; }
+  .card.out { opacity:.55; }
+  .top { display:flex; align-items:center; gap:12px; cursor:pointer; }
+  .score { font-size:26px; font-weight:700; min-width:48px; text-align:center; }
+  .name { font-weight:600; }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; margin-top:4px; }
+  .chip { font-size:11px; padding:2px 7px; border-radius:999px; border:1px solid var(--line); color:var(--dim); }
+  .chip.bad { border-color:var(--bad); color:var(--bad); }
+  .chip.lane { border-color:var(--acc); color:var(--acc); }
+  .pick { border-color:var(--ok); }
+  .detail { display:none; margin-top:10px; border-top:1px solid var(--line); padding-top:10px; }
+  .open .detail { display:block; }
+  .row { display:grid; grid-template-columns:110px 1fr 34px; gap:8px; align-items:center; font-size:13px; margin:4px 0; }
+  .track { height:8px; background:var(--line); border-radius:4px; overflow:hidden; }
+  .fill { height:100%; background:var(--acc); }
+  .note { color:var(--warn); font-size:13px; margin-top:6px; }
+  #weights { display:none; }
+  #weights.show { display:grid; }
+  #weights label { font-size:13px; display:grid; grid-template-columns:120px 1fr 24px; gap:8px; align-items:center; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Build Selector</h1>
+  <div class="sub" id="window"></div>
+</header>
+<div class="bar">
+  <select id="lane"><option value="">All lanes</option></select>
+  <button id="wbtn">Weights</button>
+  <button id="reset">Reset</button>
+</div>
+<div class="bar card" id="weights"></div>
+<main id="list"></main>
+<script>
+const CONFIG = /*__CONFIG__*/null;
+const IDEAS = /*__IDEAS__*/null;
+/*__SCORE__*/
+const KEY = 'build_selector.weights';
+let overrides = {};
+try { overrides = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { overrides = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(overrides)); } catch {} };
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+for (const [id, l] of Object.entries(CONFIG.lanes)) $('lane').append(new Option(l.label, id));
+$('lane').onchange = render;
+$('wbtn').onclick = () => { $('weights').classList.toggle('show'); $('wbtn').classList.toggle('on'); };
+$('reset').onclick = () => { overrides = {}; save(); buildWeights(); render(); };
+
+function buildWeights() {
+  const w = $('weights'); w.textContent = '';
+  for (const [id, f] of Object.entries(CONFIG.factors)) {
+    const lab = el('label'); const val = el('span', null, overrides[id] ?? f.weight);
+    const s = el('input'); s.type = 'range'; s.min = 0; s.max = 4; s.step = 1; s.value = overrides[id] ?? f.weight;
+    s.oninput = () => { overrides[id] = Number(s.value); val.textContent = s.value; save(); render(); };
+    lab.append(el('span', null, f.label), s, val); w.append(lab);
+  }
+}
+
+function render() {
+  const win = hoursLeft(CONFIG);
+  $('window').textContent = `${win.toFixed(1)} h until the day locks · gates, then lane-weighted score`;
+  const lane = $('lane').value;
+  const ranked = rank(CONFIG, IDEAS.ideas.filter((i) => !lane || i.lane === lane), { windowHours: win, overrides });
+  const list = $('list'); list.textContent = '';
+  ranked.forEach((r, i) => {
+    const c = el('div', 'card' + (r.eligible ? '' : ' out') + (i === 0 && r.eligible ? ' pick' : ''));
+    const top = el('div', 'top');
+    top.append(el('div', 'score', r.score));
+    const info = el('div'); info.append(el('div', 'name', (i === 0 && r.eligible ? '★ ' : '') + r.idea.name));
+    const chips = el('div', 'chips');
+    chips.append(el('span', 'chip lane', CONFIG.lanes[r.idea.lane].label));
+    for (const g of r.failed) chips.append(el('span', 'chip bad', '✕ ' + CONFIG.gates[g].label));
+    chips.append(el('span', 'chip', `taste ${r.idea.self?.taste ?? '–'} · effort ${r.idea.self?.effort ?? '–'}`));
+    info.append(chips); top.append(info); c.append(top);
+    const d = el('div', 'detail');
+    d.append(el('div', 'sub', r.idea.pitch));
+    for (const b of r.breakdown) {
+      const row = el('div', 'row');
+      row.append(el('span', null, `${CONFIG.factors[b.id].label} ×${b.weight}`));
+      const t = el('div', 'track'); const f = el('div', 'fill'); f.style.width = (b.value / CONFIG.scale * 100) + '%'; t.append(f);
+      row.append(t, el('span', null, b.value)); d.append(row);
+    }
+    if (r.idea.note) d.append(el('div', 'note', r.idea.note));
+    c.append(d);
+    top.onclick = () => c.classList.toggle('open');
+    list.append(c);
+  });
+}
+buildWeights(); render();
+</script>
+</body>
+</html>
