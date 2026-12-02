@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build Selector</title>
+<style>
+  :root { --bg:#0f1115; --card:#181b22; --line:#2a2f3a; --text:#e8eaf0; --dim:#9aa3b2; --ok:#4cc38a; --bad:#e5604f; --warn:#e3b341; --acc:#6ea8fe; }
+  @media (prefers-color-scheme: light) { :root { --bg:#f6f7f9; --card:#fff; --line:#dde1e8; --text:#161a22; --dim:#5b6473; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  header { padding:16px 16px 8px; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  .sub { color:var(--dim); font-size:13px; }
+  .bar { display:flex; gap:8px; flex-wrap:wrap; padding:8px 16px; align-items:center; }
+  button, select, input { font:inherit; color:var(--text); background:var(--card); border:1px solid var(--line); border-radius:8px; padding:6px 10px; }
+  button.on { border-color:var(--acc); color:var(--acc); }
+  main { padding:0 16px 40px; display:grid; gap:10px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; }
+  .card.out { opacity:.55; }
+  .top { display:flex; align-items:center; gap:12px; cursor:pointer; }
+  .score { font-size:26px; font-weight:700; min-width:48px; text-align:center; }
+  .name { font-weight:600; }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; margin-top:4px; }
+  .chip { font-size:11px; padding:2px 7px; border-radius:999px; border:1px solid var(--line); color:var(--dim); }
+  .chip.bad { border-color:var(--bad); color:var(--bad); }
+  .chip.lane { border-color:var(--acc); color:var(--acc); }
+  .pick { border-color:var(--ok); }
+  .detail { display:none; margin-top:10px; border-top:1px solid var(--line); padding-top:10px; }
+  .open .detail { display:block; }
+  .row { display:grid; grid-template-columns:110px 1fr 34px; gap:8px; align-items:center; font-size:13px; margin:4px 0; }
+  .track { height:8px; background:var(--line); border-radius:4px; overflow:hidden; }
+  .fill { height:100%; background:var(--acc); }
+  .note { color:var(--warn); font-size:13px; margin-top:6px; }
+  #weights { display:none; }
+  #weights.show { display:grid; }
+  #weights label { font-size:13px; display:grid; grid-template-columns:120px 1fr 24px; gap:8px; align-items:center; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Build Selector</h1>
+  <div class="sub" id="window"></div>
+</header>
+<div class="bar">
+  <select id="lane"><option value="">All lanes</option></select>
+  <button id="wbtn">Weights</button>
+  <button id="reset">Reset</button>
+</div>
+<div class="bar card" id="weights"></div>
+<main id="list"></main>
+<script>
+const CONFIG = {"$comment":"Build selector rules. Every weight, lane and gate lives here so the grading can be retuned without touching code.","scale":3,"laneMultiplier":2,"timeZone":"America/New_York","dayLocksAt":24,"gates":{"fresh_purpose":{"label":"Fresh purpose","desc":"The purpose and experience are new. Reusing an engine (3D, sound, town, app_builder) is encouraged."},"fits_tonight":{"label":"Fits tonight","desc":"A slice of it can ship (new input, transformation or output, end to end, passing test) before the day locks."},"public_safe":{"label":"Public-safe","desc":"Runs on the visitor's resources, exposes nothing, no IP or legal problem."}},"factors":{"compounding":{"label":"Compounding","desc":"Reuses shared parts or engines and makes future builds faster.","weight":2,"layer":"core"},"repeat_use":{"label":"Repeat use","desc":"You will still open it a week from now.","weight":1,"layer":"core"},"work_transfer":{"label":"Work transfer","desc":"SQL, R or Python; a pattern you could use at work; data-role portfolio value.","weight":1,"layer":"core"},"depth":{"label":"Depth","desc":"The 9-pillar depth rubric (ship bar 14), squashed to 0-3. Warn-only.","weight":1,"layer":"core"},"market":{"label":"Market","desc":"Leader concentration, install cost, organic search and liquidity needs (niche scan).","weight":1,"layer":"core"},"hands_off_money":{"label":"Hands-off money","desc":"Ads or in-app purchases that need no upkeep. Subscriptions score low.","weight":1,"layer":"core"},"launch_ready":{"label":"Launch-ready","desc":"A path to Play, the App Store or a public link; pairs with a video series.","weight":1,"layer":"core"}},"selfFactors":{"taste":{"label":"Taste fit","desc":"Your 0-3 rating: economies, async with friends, unfolding mystery, systems over characters."},"effort":{"label":"Effort","desc":"Your 0-3 rating of how hard a first slice is. Lower is better."}},"lanes":{"money":{"label":"Money","doubles":["depth","market","hands_off_money"]},"use":{"label":"Use","doubles":["repeat_use"]},"career":{"label":"Career","doubles":["work_transfer"]},"platform":{"label":"Platform","doubles":["compounding"]}}};
+const IDEAS = {"$comment":"Backlog. Scores are first-draft 0-3 ratings from the 2026-12-01 chat; J edits them. self = J's own ratings, tie-break only.","ideas":[{"id":"build_selector","name":"Build selector","lane":"platform","min_hours":1,"pitch":"Grades every build idea against your own rules and picks tonight's build.","gates":{"fresh_purpose":true,"public_safe":true},"scores":{"compounding":3,"repeat_use":3,"work_transfer":2,"depth":0,"market":0,"hands_off_money":0,"launch_ready":2},"self":{"taste":2,"effort":1}},{"id":"mahj_engine","name":"American mahjong coach","lane":"money","min_hours":2,"pitch":"Hand validator plus async play for real-life mahj groups, with a bring-your-own-card mode.","gates":{"fresh_purpose":true,"public_safe":false},"note":"Blocked on the NMJL card copyright question.","scores":{"compounding":1,"repeat_use":1,"work_transfer":0,"depth":2,"market":2,"hands_off_money":2,"launch_ready":2},"self":{"taste":1,"effort":2}},{"id":"sprint_retro","name":"Sprint retro","lane":"career","min_hours":1.5,"pitch":"GitHub API pull of the November repos; which builds you actually came back to.","gates":{"fresh_purpose":true,"public_safe":true},"scores":{"compounding":2,"repeat_use":1,"work_transfer":3,"depth":0,"market":0,"hands_off_money":0,"launch_ready":1},"self":{"taste":2,"effort":1}},{"id":"data_quality_monitor","name":"Data quality monitor","lane":"career","min_hours":2,"pitch":"Drift checks on the synthetic telepsych data with Telegram alerts.","gates":{"fresh_purpose":true,"public_safe":true},"scores":{"compounding":3,"repeat_use":1,"work_transfer":3,"depth":0,"market":0,"hands_off_money":0,"launch_ready":1},"self":{"taste":1,"effort":2}},{"id":"card_ladders","name":"Cribbage / euchre / spades ladders","lane":"money","min_hours":3,"pitch":"Async card-game ladders with friends on app_builder.","gates":{"fresh_purpose":true,"public_safe":true},"scores":{"compounding":2,"repeat_use":2,"work_transfer":0,"depth":2,"market":1,"hands_off_money":2,"launch_ready":2},"self":{"taste":2,"effort":2}},{"id":"haunted_flipper","name":"Haunted house flipper","lane":"money","min_hours":3,"pitch":"Buy, fix and sell haunted houses with a mystery that unfolds; reuses the living-town engine.","gates":{"fresh_purpose":true,"public_safe":true},"scores":{"compounding":2,"repeat_use":2,"work_transfer":0,"depth":3,"market":2,"hands_off_money":2,"launch_ready":2},"self":{"taste":3,"effort":3}},{"id":"winning_wallets","name":"Winning wallet alerts","lane":"use","min_hours":2,"pitch":"Find consistently winning Polymarket wallets and push trade alerts.","gates":{"fresh_purpose":true,"public_safe":true},"scores":{"compounding":1,"repeat_use":3,"work_transfer":2,"depth":0,"market":1,"hands_off_money":0,"launch_ready":1},"self":{"taste":2,"effort":2}},{"id":"congress_blocs","name":"Congress vote blocs","lane":"career","min_hours":2,"pitch":"Roll-call votes: who votes with whom, by topic.","gates":{"fresh_purpose":true,"public_safe":true},"scores":{"compounding":1,"repeat_use":1,"work_transfer":3,"depth":1,"market":1,"hands_off_money":0,"launch_ready":2},"self":{"taste":2,"effort":2}},{"id":"crunchy","name":"Crunchy","lane":"use","min_hours":2,"pitch":"Photo of an ingredient list, scored for how processed the food is.","gates":{"fresh_purpose":true,"public_safe":true},"scores":{"compounding":1,"repeat_use":2,"work_transfer":1,"depth":0,"market":2,"hands_off_money":1,"launch_ready":2},"self":{"taste":1,"effort":2}},{"id":"spotify_map","name":"Spotify artist map","lane":"use","min_hours":3,"pitch":"Liked artists as a 3D genre cloud; reuses the 3D engine.","gates":{"fresh_purpose":true,"public_safe":true},"scores":{"compounding":2,"repeat_use":1,"work_transfer":1,"depth":0,"market":1,"hands_off_money":0,"launch_ready":1},"self":{"taste":2,"effort":2}},{"id":"mahjong_solitaire","name":"Mahjong solitaire","lane":"money","min_hours":1.5,"pitch":"Tile-matching mahjong puzzle.","gates":{"fresh_purpose":true,"public_safe":true},"note":"Ad-funded genre: install costs a solo dev can't pay.","scores":{"compounding":0,"repeat_use":0,"work_transfer":0,"depth":0,"market":0,"hands_off_money":2,"launch_ready":2},"self":{"taste":0,"effort":1}},{"id":"cap_table_v2","name":"Cap Table v2","lane":"money","min_hours":2,"pitch":"Next season of the VC game.","gates":{"fresh_purpose":false,"public_safe":true},"note":"Deepens an existing well; a December ship-phase job, not a daily build.","scores":{"compounding":1,"repeat_use":2,"work_transfer":0,"depth":3,"market":1,"hands_off_money":2,"launch_ready":2},"self":{"taste":3,"effort":2}}]};
+// Build selector scoring. Pure functions: no DOM, no network. The page inlines this file at build time.
+
+// Hours left before the sprint day locks (midnight in the configured time zone).
+function hoursLeft(cfg, now = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: cfg.timeZone, hour: 'numeric', minute: 'numeric', hourCycle: 'h23',
+  }).formatToParts(now);
+  const get = (t) => Number(parts.find((p) => p.type === t).value);
+  return Math.max(0, cfg.dayLocksAt - (get('hour') + get('minute') / 60));
+}
+
+// Effective weight of each factor for an idea's lane, after any user overrides.
+function weightsFor(cfg, lane, overrides = {}) {
+  const doubled = new Set(cfg.lanes[lane]?.doubles ?? []);
+  const out = {};
+  for (const [id, f] of Object.entries(cfg.factors)) {
+    const base = overrides[id] ?? f.weight;
+    out[id] = doubled.has(id) ? base * cfg.laneMultiplier : base;
+  }
+  return out;
+}
+
+// Which gates an idea fails. fits_tonight is computed from the idea's min_hours and the time window.
+function failedGates(cfg, idea, windowHours) {
+  const failed = [];
+  for (const id of Object.keys(cfg.gates)) {
+    const pass = id === 'fits_tonight' ? (idea.min_hours ?? Infinity) <= windowHours : idea.gates?.[id] === true;
+    if (!pass) failed.push(id);
+  }
+  return failed;
+}
+
+function evaluate(cfg, idea, { windowHours = Infinity, overrides = {} } = {}) {
+  if (!cfg.lanes[idea.lane]) throw new Error(`${idea.id}: unknown lane "${idea.lane}"`);
+  const w = weightsFor(cfg, idea.lane, overrides);
+  let got = 0;
+  let max = 0;
+  const breakdown = [];
+  for (const id of Object.keys(cfg.factors)) {
+    const v = idea.scores?.[id];
+    if (!Number.isInteger(v) || v < 0 || v > cfg.scale) throw new Error(`${idea.id}: ${id} must be an integer 0-${cfg.scale}`);
+    got += w[id] * v;
+    max += w[id] * cfg.scale;
+    breakdown.push({ id, value: v, weight: w[id] });
+  }
+  const score = max ? Math.round((got / max) * 100) : 0;
+  const failed = failedGates(cfg, idea, windowHours);
+  return { id: idea.id, score, failed, eligible: failed.length === 0, breakdown };
+}
+
+// Eligible ideas first, then by score; ties go to taste (higher), then effort (lower). Self ratings never move a
+// score, only break ties.
+function rank(cfg, ideas, opts = {}) {
+  return ideas
+    .map((idea) => ({ idea, ...evaluate(cfg, idea, opts) }))
+    .sort((a, b) =>
+      (b.eligible - a.eligible) ||
+      (b.score - a.score) ||
+      ((b.idea.self?.taste ?? 0) - (a.idea.self?.taste ?? 0)) ||
+      ((a.idea.self?.effort ?? 3) - (b.idea.self?.effort ?? 3)));
+}
+
+const KEY = 'build_selector.weights';
+let overrides = {};
+try { overrides = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { overrides = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(overrides)); } catch {} };
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+for (const [id, l] of Object.entries(CONFIG.lanes)) $('lane').append(new Option(l.label, id));
+$('lane').onchange = render;
+$('wbtn').onclick = () => { $('weights').classList.toggle('show'); $('wbtn').classList.toggle('on'); };
+$('reset').onclick = () => { overrides = {}; save(); buildWeights(); render(); };
+
+function buildWeights() {
+  const w = $('weights'); w.textContent = '';
+  for (const [id, f] of Object.entries(CONFIG.factors)) {
+    const lab = el('label'); const val = el('span', null, overrides[id] ?? f.weight);
+    const s = el('input'); s.type = 'range'; s.min = 0; s.max = 4; s.step = 1; s.value = overrides[id] ?? f.weight;
+    s.oninput = () => { overrides[id] = Number(s.value); val.textContent = s.value; save(); render(); };
+    lab.append(el('span', null, f.label), s, val); w.append(lab);
+  }
+}
+
+function render() {
+  const win = hoursLeft(CONFIG);
+  $('window').textContent = `${win.toFixed(1)} h until the day locks · gates, then lane-weighted score`;
+  const lane = $('lane').value;
+  const ranked = rank(CONFIG, IDEAS.ideas.filter((i) => !lane || i.lane === lane), { windowHours: win, overrides });
+  const list = $('list'); list.textContent = '';
+  ranked.forEach((r, i) => {
+    const c = el('div', 'card' + (r.eligible ? '' : ' out') + (i === 0 && r.eligible ? ' pick' : ''));
+    const top = el('div', 'top');
+    top.append(el('div', 'score', r.score));
+    const info = el('div'); info.append(el('div', 'name', (i === 0 && r.eligible ? '★ ' : '') + r.idea.name));
+    const chips = el('div', 'chips');
+    chips.append(el('span', 'chip lane', CONFIG.lanes[r.idea.lane].label));
+    for (const g of r.failed) chips.append(el('span', 'chip bad', '✕ ' + CONFIG.gates[g].label));
+    chips.append(el('span', 'chip', `taste ${r.idea.self?.taste ?? '–'} · effort ${r.idea.self?.effort ?? '–'}`));
+    info.append(chips); top.append(info); c.append(top);
+    const d = el('div', 'detail');
+    d.append(el('div', 'sub', r.idea.pitch));
+    for (const b of r.breakdown) {
+      const row = el('div', 'row');
+      row.append(el('span', null, `${CONFIG.factors[b.id].label} ×${b.weight}`));
+      const t = el('div', 'track'); const f = el('div', 'fill'); f.style.width = (b.value / CONFIG.scale * 100) + '%'; t.append(f);
+      row.append(t, el('span', null, b.value)); d.append(row);
+    }
+    if (r.idea.note) d.append(el('div', 'note', r.idea.note));
+    c.append(d);
+    top.onclick = () => c.classList.toggle('open');
+    list.append(c);
+  });
+}
+buildWeights(); render();
+</script>
+</body>
+</html>

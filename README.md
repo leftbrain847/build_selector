@@ -1,20 +1,20 @@
-# PROJECT_NAME
+# build_selector
 
-One line: what this does and who it's for.
+Grades J's build ideas and picks tonight's build: pass/fail gates, a lane per idea (money, use, career, platform) that doubles its key factors, then a 0-100 weighted score. Taste and effort are J's own ratings and only break ties.
 
 ## Run
 ```
-# exact commands from a clean clone
+node scripts/build.mjs        # writes dist/index.html (self-contained, no network)
 ```
+Edit rules in `config/selector.config.json` and the backlog in `data/ideas.json`. Weights can also be tuned live on the page (saved in the browser only).
 
 ## Test
 ```
-# exact test command (CI runs the same thing)
+node --test
 ```
 
 ## Deployed
-- Live: (link)
-- Day snapshot: `YYYY-MM-DD - Project` (frozen; never edited)
+- Day snapshot: `2026-12-01 - Build Selector` (frozen; never edited)
 
 ## Ship a sprint day
 Set `project` in `sprint.config.json`, then freeze the day's page:

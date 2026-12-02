@@ -1,0 +1,31 @@
+{
+  "$comment": "Build selector rules. Every weight, lane and gate lives here so the grading can be retuned without touching code.",
+  "scale": 3,
+  "laneMultiplier": 2,
+  "timeZone": "America/New_York",
+  "dayLocksAt": 24,
+  "gates": {
+    "fresh_purpose": { "label": "Fresh purpose", "desc": "The purpose and experience are new. Reusing an engine (3D, sound, town, app_builder) is encouraged." },
+    "fits_tonight": { "label": "Fits tonight", "desc": "A slice of it can ship (new input, transformation or output, end to end, passing test) before the day locks." },
+    "public_safe": { "label": "Public-safe", "desc": "Runs on the visitor's resources, exposes nothing, no IP or legal problem." }
+  },
+  "factors": {
+    "compounding": { "label": "Compounding", "desc": "Reuses shared parts or engines and makes future builds faster.", "weight": 2, "layer": "core" },
+    "repeat_use": { "label": "Repeat use", "desc": "You will still open it a week from now.", "weight": 1, "layer": "core" },
+    "work_transfer": { "label": "Work transfer", "desc": "SQL, R or Python; a pattern you could use at work; data-role portfolio value.", "weight": 1, "layer": "core" },
+    "depth": { "label": "Depth", "desc": "The 9-pillar depth rubric (ship bar 14), squashed to 0-3. Warn-only.", "weight": 1, "layer": "core" },
+    "market": { "label": "Market", "desc": "Leader concentration, install cost, organic search and liquidity needs (niche scan).", "weight": 1, "layer": "core" },
+    "hands_off_money": { "label": "Hands-off money", "desc": "Ads or in-app purchases that need no upkeep. Subscriptions score low.", "weight": 1, "layer": "core" },
+    "launch_ready": { "label": "Launch-ready", "desc": "A path to Play, the App Store or a public link; pairs with a video series.", "weight": 1, "layer": "core" }
+  },
+  "selfFactors": {
+    "taste": { "label": "Taste fit", "desc": "Your 0-3 rating: economies, async with friends, unfolding mystery, systems over characters." },
+    "effort": { "label": "Effort", "desc": "Your 0-3 rating of how hard a first slice is. Lower is better." }
+  },
+  "lanes": {
+    "money": { "label": "Money", "doubles": ["depth", "market", "hands_off_money"] },
+    "use": { "label": "Use", "doubles": ["repeat_use"] },
+    "career": { "label": "Career", "doubles": ["work_transfer"] },
+    "platform": { "label": "Platform", "doubles": ["compounding"] }
+  }
+}
