@@ -1,11 +1,11 @@
 {
-  "$comment": "Backlog. Scores are first-draft 0-3 ratings from the 2026-12-01 chat; J edits them. self = J's own ratings, tie-break only. aka = Agentic Builds slugs this idea may already exist as (see data/built.json).",
+  "$comment": "Backlog. Scores are first-draft 0-3 ratings from the 2026-12-01 chat; J edits them. self = J's own ratings, tie-break only. aka = Agentic Builds slugs this idea may already exist as (see data/built.json). min_hours = time left to a shippable slice from where the idea stands now, not from scratch.",
   "ideas": [
     {
       "id": "build_selector",
       "name": "Build selector",
       "lane": "platform",
-      "min_hours": 1,
+      "min_hours": 0.25,
       "pitch": "Grades every build idea against your own rules and picks tonight's build.",
       "gates": {
         "fresh_purpose": true,
